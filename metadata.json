@@ -1,0 +1,6 @@
+{
+  "name": "Footprint 1.5",
+  "description": "Personal carbon footprint calculator and En-ROADS-inspired 1.5°C what-if reduction simulator with transparent EPA, DEFRA, and UNEP emission factors.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
