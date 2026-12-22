@@ -6,6 +6,10 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    base:
+      process.env.GITHUB_ACTIONS === 'true'
+        ? '/carbon-footprint-calculator/'
+        : '/',
     plugins: [
       react(),
       tailwindcss(),
