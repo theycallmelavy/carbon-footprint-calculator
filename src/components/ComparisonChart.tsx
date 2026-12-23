@@ -9,10 +9,11 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { SimulationSummary, TARGET_1_5C_TONS } from '../lib/carbonModel';
+import { SimulationSummary, TARGET_1_5C_TONS, TargetLens } from '../lib/carbonModel';
 
 interface ComparisonChartProps {
   summary: SimulationSummary;
+  targetLens: TargetLens;
 }
 
 interface ChartDatum {
@@ -63,7 +64,10 @@ function CustomTooltip({
   );
 }
 
-export function ComparisonChart({ summary }: ComparisonChartProps) {
+export function ComparisonChart({ summary, targetLens }: ComparisonChartProps) {
+  const showHalfLine =
+    targetLens === 'fifty-pct-2030' &&
+    Math.abs(summary.personalHalfMilestoneTons - TARGET_1_5C_TONS) > 0.25;
   const data: ChartDatum[] = [
     {
       category: 'Home Energy',
@@ -114,11 +118,15 @@ export function ComparisonChart({ summary }: ComparisonChartProps) {
             Baseline vs. Simulated Breakdown
           </h2>
           <p className="mt-1 text-sm text-ink-secondary">
-            Side-by-side annual emissions in metric tons CO2e against the 2.5 t/yr 1.5°C target.
+            {showHalfLine
+              ? `Annual CO2e vs. your 50% by 2030 target (${summary.personalHalfMilestoneTons.toFixed(2)} t) and the 2.5 t 1.5°C budget.`
+              : 'Side-by-side annual emissions in metric tons CO2e against the 2.5 t/yr 1.5°C target.'}
           </p>
         </div>
         <span className="text-xs font-mono text-ink-muted tabular-nums whitespace-nowrap shrink-0">
-          Dashed line: 2.5 t (1.5°C Target)
+          {showHalfLine
+            ? `Lines: 2.5 t (1.5°C) · ${summary.personalHalfMilestoneTons.toFixed(2)} t (50%)`
+            : 'Dashed line: 2.5 t (1.5°C Target)'}
         </span>
       </div>
 
@@ -164,6 +172,24 @@ export function ComparisonChart({ summary }: ComparisonChartProps) {
                 fontWeight: 600,
               }}
             />
+            {showHalfLine && (
+              <ReferenceLine
+                y={summary.personalHalfMilestoneTons}
+                stroke="#1b5e41"
+                strokeWidth={2}
+                strokeDasharray="4 4"
+                label={{
+                  value: `${summary.personalHalfMilestoneTons.toFixed(2)} t · 50% by 2030`,
+                  position:
+                    Math.abs(summary.personalHalfMilestoneTons - TARGET_1_5C_TONS) < 2
+                      ? 'insideTopLeft'
+                      : 'insideTopRight',
+                  fill: '#1b5e41',
+                  fontSize: 11,
+                  fontWeight: 600,
+                }}
+              />
+            )}
             <Bar
               dataKey="baseline"
               name="Baseline (t CO2e/yr)"
